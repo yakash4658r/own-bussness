@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARCHITECT YOUR STARTUP | Premium Guide</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- GSAP & Plugins -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    
+    <!-- Lenis Smooth Scroll -->
+    <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+    
+    <!-- OGL for WebGL -->
+    <script src="https://unpkg.com/ogl@1.0.3/dist/ogl.umd.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#000000',
+                        slate: '#1a1a1a',
+                        silver: '#888888',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            background: #000000;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        
+
+        
+        /* Curved Marquee Container */
+        .marquee-container {
+            width: 100%;
+            height: 350px;
+            overflow: hidden;
+            position: relative;
+            cursor: grab;
+        }
+        
+        .marquee-container:active {
+            cursor: grabbing;
+        }
+        
+        .marquee-svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+        
+        .marquee-text {
+            font-size: 32px;
+            font-weight: 900;
+            letter-spacing: 0.15em;
+            fill: none;
+            stroke: rgba(255,255,255,0.15);
+            stroke-width: 0.5px;
+            text-transform: uppercase;
+        }
+        
+        .marquee-text-fill {
+            fill: rgba(255,255,255,0.08);
+            stroke: none;
+        }
+        
+        /* Glass Card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+        
+        /* Phase Number */
+        .phase-number {
+            font-size: clamp(120px, 20vw, 280px);
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.02);
+            line-height: 0.8;
+            letter-spacing: -0.05em;
+            user-select: none;
+        }
+        
+        /* Magnetic Button */
+        .magnetic-btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 64px;
+            background: #ffffff;
+            color: #000000;
+            font-weight: 700;
+            font-size: 14px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            border: none;
+            overflow: hidden;
+            transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        
+        .magnetic-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #333 0%, #000 100%);
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        
+        .magnetic-btn:hover::before {
+            transform: translateY(0);
+        }
+        
+        .magnetic-btn span {
+            position: relative;
+            z-index: 1;
+            transition: color 0.4s ease;
+        }
+        
+        .magnetic-btn:hover span {
+            color: #ffffff;
+        }
+        
+        /* Step Items */
+        .step-item {
+            position: relative;
+            padding-left: 40px;
+        }
+        
+        .step-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 12px;
+            width: 8px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+        }
+        
+        .step-item::after {
+            content: '';
+            position: absolute;
+            left: 3px;
+            top: 28px;
+            width: 2px;
+            height: calc(100% - 20px);
+            background: linear-gradient(to bottom, rgba(255,255,255,0.1), transparent);
+        }
+        
+        .step-item:last-child::after {
+            display: none;
+        }
+        
+        /* Reveal Animation Classes */
+        .reveal {
+            opacity: 0;
+            transform: translateY(60px);
+        }
+        
+        /* Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, #ffffff 0%, #666666 50%, #ffffff 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 8s ease-in-out infinite;
+        }
+        
+        @keyframes shimmer {
+            0%, 100% { background-position: 0% center; }
+            50% { background-position: 200% center; }
+        }
+        
+        /* Noise Texture */
+        .noise-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1000;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 2px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #000;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        /* Section Divider */
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+        }
+        
+        /* Grainient Container */
+        .grainient-container {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.6;
+        }
+        
+        .grainient-container canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        
+        /* Hero content above grainient */
+        .hero-content {
+            position: relative;
+            z-index: 10;
+        }
+        
+        /* Live Background - Full Page */
+        .live-background {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            background: #000000;
+        }
+        
+        .live-background canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        /* Floating Orbs */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            animation: float 20s ease-in-out infinite;
+        }
+        
+        .orb-1 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(75, 0, 130, 0.4) 0%, transparent 70%);
+            top: -200px;
+            left: -200px;
+            animation-delay: 0s;
+        }
+        
+        .orb-2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(30, 58, 138, 0.3) 0%, transparent 70%);
+            top: 30%;
+            right: -150px;
+            animation-delay: -5s;
+            animation-duration: 25s;
+        }
+        
+        .orb-3 {
+            width: 700px;
+            height: 700px;
+            background: radial-gradient(circle, rgba(88, 28, 135, 0.25) 0%, transparent 70%);
+            bottom: -300px;
+            left: 30%;
+            animation-delay: -10s;
+            animation-duration: 30s;
+        }
+        
+        .orb-4 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(6, 78, 59, 0.2) 0%, transparent 70%);
+            top: 60%;
+            left: -100px;
+            animation-delay: -15s;
+            animation-duration: 22s;
+        }
+        
+        .orb-5 {
+            width: 550px;
+            height: 550px;
+            background: radial-gradient(circle, rgba(55, 48, 163, 0.3) 0%, transparent 70%);
+            top: -100px;
+            right: 20%;
+            animation-delay: -8s;
+            animation-duration: 28s;
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+            }
+            25% {
+                transform: translate(50px, 30px) scale(1.05);
+            }
+            50% {
+                transform: translate(-30px, 60px) scale(0.95);
+            }
+            75% {
+                transform: translate(40px, -20px) scale(1.02);
+            }
+        }
+        
+        /* Particle Canvas */
+        #particleCanvas {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+        }
+        
+        /* Grid Overlay */
+        .grid-overlay {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 100px 100px;
+            z-index: 2;
+            pointer-events: none;
+        }
+        
+        /* Vignette Effect */
+        .vignette {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at center, transparent 0%, rgba(0,0,0,0.5) 100%);
+            z-index: 3;
+            pointer-events: none;
+        }
+        
+        /* Scanline Effect */
+        .scanlines {
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0,0,0,0.1) 2px,
+                rgba(0,0,0,0.1) 4px
+            );
+            z-index: 4;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+        
+        /* Aurora Effect */
+        .aurora {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background: conic-gradient(
+                from 0deg at 50% 50%,
+                transparent 0deg,
+                rgba(75, 0, 130, 0.1) 60deg,
+                transparent 120deg,
+                rgba(30, 58, 138, 0.08) 180deg,
+                transparent 240deg,
+                rgba(88, 28, 135, 0.1) 300deg,
+                transparent 360deg
+            );
+            animation: aurora-rotate 60s linear infinite;
+            z-index: 0;
+        }
+        
+        @keyframes aurora-rotate {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        
+        /* Mouse Glow Effect */
+        .mouse-glow {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(100, 100, 255, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 5;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .mouse-glow.active {
+            opacity: 1;
+        }
+        
+        /* Profile Card Styles */
+        .profile-card {
+            transform-style: preserve-3d;
+            transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.5s ease;
+        }
+        
+        .profile-card:hover {
+            box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.5), 
+                        0 0 40px -10px rgba(255, 255, 255, 0.05);
+        }
+        
+        .profile-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 1.5rem;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.15), rgba(255,255,255,0.02), rgba(255,255,255,0.08));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+        
+        @keyframes borderGlow {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.8; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Live Animated Background -->
+    <div class="live-background" id="liveBackground">
+        <!-- Aurora Effect -->
+        <div class="aurora"></div>
+        
+        <!-- Floating Orbs -->
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="orb orb-4"></div>
+        <div class="orb orb-5"></div>
+        
+        <!-- Particle Canvas -->
+        <canvas id="particleCanvas"></canvas>
+        
+        <!-- Grid Overlay -->
+        <div class="grid-overlay"></div>
+        
+        <!-- Scanlines -->
+        <div class="scanlines"></div>
+        
+        <!-- Vignette -->
+        <div class="vignette"></div>
+    </div>
+    
+    <!-- Mouse Glow Effect -->
+    <div class="mouse-glow" id="mouseGlow"></div>
+    
+    <!-- Noise Overlay -->
+    <div class="noise-overlay"></div>
+    
+
+    
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 px-8 py-6 flex justify-between items-center mix-blend-difference">
+        <div class="text-sm font-bold tracking-[0.3em] uppercase">Startup.Guide</div>
+        <div class="flex gap-12 text-xs tracking-[0.2em] uppercase text-gray-400">
+            <a href="#vision" class="hover:text-white transition-colors duration-300 interactive">Vision</a>
+            <a href="#prototype" class="hover:text-white transition-colors duration-300 interactive">Prototype</a>
+            <a href="#foundation" class="hover:text-white transition-colors duration-300 interactive">Foundation</a>
+            <a href="#execution" class="hover:text-white transition-colors duration-300 interactive">Execution</a>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="min-h-screen flex flex-col justify-center relative overflow-hidden">
+        <!-- Grainient WebGL Background -->
+        <div class="grainient-container" id="grainientContainer"></div>
+        <!-- Curved Interactive Marquee -->
+        <div class="marquee-container hero-content" id="marqueeContainer">
+            <svg class="marquee-svg" viewBox="0 0 1440 350" preserveAspectRatio="xMidYMid meet">
+                <defs>
+                    <path id="curvePath" d="M-100,280 Q720,30 1540,280" fill="none"/>
+                    <path id="curvePath2" d="M-100,320 Q720,70 1540,320" fill="none"/>
+                </defs>
+                
+                <!-- First Text Line -->
+                <text class="marquee-text">
+                    <textPath href="#curvePath" id="marqueeText1">
+                        INNOVATE • CREATE • DISRUPT • BUILD • SCALE • INNOVATE • CREATE • DISRUPT • BUILD • SCALE • 
+                    </textPath>
+                </text>
+                
+                <!-- Second Text Line (Fill) -->
+                <text class="marquee-text marquee-text-fill">
+                    <textPath href="#curvePath2" id="marqueeText2">
+                        DREAM • EXECUTE • GROW • SUCCEED • IMPACT • DREAM • EXECUTE • GROW • SUCCEED • IMPACT • 
+                    </textPath>
+                </text>
+            </svg>
+        </div>
+        
+        <!-- Hero Content -->
+        <div class="container mx-auto px-8 -mt-20 hero-content">
+            <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-16">
+                <div class="max-w-5xl">
+                    <h1 class="text-[clamp(48px,12vw,160px)] font-black leading-[0.85] tracking-[-0.04em] gradient-text">
+                        ARCHITECT<br>YOUR<br>STARTUP.
+                    </h1>
+                    <p class="mt-12 text-xl md:text-2xl text-gray-500 font-light leading-relaxed max-w-xl">
+                        A Step-by-Step Actionable Guide<br>
+                        <span class="text-gray-600">From Idea to Impact</span>
+                    </p>
+                </div>
+                
+                <!-- Premium Profile Card -->
+                <div class="profile-card glass-card rounded-3xl p-8 w-full lg:w-[380px] relative overflow-hidden group interactive" id="profileCard">
+                    <!-- Animated gradient border -->
+                    <div class="absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" style="background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%, rgba(255,255,255,0.05) 100%); padding: 1px;">
+                    </div>
+                    
+                    <!-- Glow effect on hover -->
+                    <div class="absolute -inset-1 bg-gradient-to-r from-white/5 via-white/10 to-white/5 rounded-3xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 -z-10"></div>
+                    
+                    <!-- Card Header -->
+                    <div class="flex items-start justify-between mb-8">
+                        <span class="text-[10px] tracking-[0.3em] uppercase text-gray-600">Founder Profile</span>
+                        <div class="flex gap-1">
+                            <span class="w-2 h-2 rounded-full bg-white/20"></span>
+                            <span class="w-2 h-2 rounded-full bg-white/10"></span>
+                            <span class="w-2 h-2 rounded-full bg-white/5"></span>
+                        </div>
+                    </div>
+                    
+                    <!-- Avatar Section -->
+                    <div class="flex items-center gap-6 mb-8">
+                        <div class="relative">
+                            <!-- Avatar ring animation -->
+                            <div class="absolute -inset-1 rounded-full bg-gradient-to-r from-white/20 via-white/5 to-white/20 animate-spin" style="animation-duration: 8s;"></div>
+                            <div class="relative w-20 h-20 rounded-full bg-gradient-to-br from-gray-800 to-black flex items-center justify-center border border-white/10">
+                                <span class="text-3xl font-black gradient-text">JD</span>
+                            </div>
+                            <!-- Status indicator -->
+                            <div class="absolute bottom-0 right-0 w-5 h-5 rounded-full bg-black border-2 border-white/20 flex items-center justify-center">
+                                <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold tracking-tight">John Doe</h3>
+                            <p class="text-gray-500 text-sm">Serial Entrepreneur</p>
+                            <div class="flex items-center gap-2 mt-2">
+                                <span class="text-[10px] tracking-wider uppercase px-2 py-1 rounded-full bg-white/5 border border-white/10 text-gray-400">Verified</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Bio -->
+                    <p class="text-gray-500 text-sm leading-relaxed mb-8">
+                        Building the future, one startup at a time. 3x founder with $50M+ raised. Passionate about turning impossible ideas into reality.
+                    </p>
+                    
+                    <!-- Stats Grid -->
+                    <div class="grid grid-cols-3 gap-4 mb-8">
+                        <div class="text-center p-4 rounded-xl bg-white/[0.02] border border-white/5">
+                            <div class="text-2xl font-black gradient-text">3</div>
+                            <div class="text-[10px] uppercase tracking-wider text-gray-600 mt-1">Exits</div>
+                        </div>
+                        <div class="text-center p-4 rounded-xl bg-white/[0.02] border border-white/5">
+                            <div class="text-2xl font-black gradient-text">$50M</div>
+                            <div class="text-[10px] uppercase tracking-wider text-gray-600 mt-1">Raised</div>
+                        </div>
+                        <div class="text-center p-4 rounded-xl bg-white/[0.02] border border-white/5">
+                            <div class="text-2xl font-black gradient-text">12</div>
+                            <div class="text-[10px] uppercase tracking-wider text-gray-600 mt-1">Years</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Social Links -->
+                    <div class="flex items-center justify-between pt-6 border-t border-white/5">
+                        <div class="flex gap-4">
+                            <a href="#" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 hover:border-white/20 transition-all duration-300 interactive">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                            </a>
+                            <a href="#" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 hover:border-white/20 transition-all duration-300 interactive">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                            </a>
+                            <a href="#" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 hover:border-white/20 transition-all duration-300 interactive">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+                            </a>
+                        </div>
+                        <button class="text-xs tracking-[0.15em] uppercase text-gray-400 hover:text-white transition-colors duration-300 flex items-center gap-2 interactive">
+                            <span>Follow</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v16m8-8H4"/></svg>
+                        </button>
+                    </div>
+                    
+                    <!-- Background decoration -->
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-white/5 to-transparent rounded-full blur-3xl -z-10"></div>
+                    <div class="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-white/5 to-transparent rounded-full blur-2xl -z-10"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-4 hero-content">
+            <span class="text-[10px] tracking-[0.3em] uppercase text-gray-600">Scroll to Explore</span>
+            <div class="w-px h-16 bg-gradient-to-b from-white/30 to-transparent animate-pulse"></div>
+        </div>
+    </section>
+    
+    <!-- Phase 1: The Vision -->
+    <section id="vision" class="py-40 relative">
+        <div class="container mx-auto px-8">
+            <div class="phase-number reveal">01</div>
+            
+            <div class="max-w-6xl mx-auto -mt-20 relative z-10">
+                <div class="reveal">
+                    <span class="text-xs tracking-[0.3em] uppercase text-gray-600 mb-4 block">Phase One</span>
+                    <h2 class="text-5xl md:text-7xl font-black tracking-[-0.03em] mb-8">THE VISION</h2>
+                    <p class="text-xl text-gray-500 font-light leading-relaxed max-w-2xl mb-20">
+                        The foundation of every transformative startup begins with clarity of thought and depth of vision.
+                    </p>
+                </div>
+                
+                <div class="grid md:grid-cols-3 gap-6">
+                    <!-- Card 1 -->
+                    <div class="glass-card rounded-2xl p-10 reveal">
+                        <div class="text-[80px] font-black text-white/5 leading-none mb-6">01</div>
+                        <h3 class="text-2xl font-bold mb-4 -mt-12">Live in the Future</h3>
+                        <p class="text-gray-500 leading-relaxed text-sm">
+                            Immerse yourself in tomorrow's possibilities. The best startup ideas emerge when you inhabit the future and identify what's conspicuously absent.
+                        </p>
+                        <div class="mt-8 pt-6 border-t border-white/5">
+                            <span class="text-[10px] tracking-[0.2em] uppercase text-gray-600">Think 10 years ahead</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Card 2 -->
+                    <div class="glass-card rounded-2xl p-10 reveal">
+                        <div class="text-[80px] font-black text-white/5 leading-none mb-6">02</div>
+                        <h3 class="text-2xl font-bold mb-4 -mt-12">See What's Missing</h3>
+                        <p class="text-gray-500 leading-relaxed text-sm">
+                            Notice the gaps others overlook. The most valuable opportunities hide in plain sight—friction points that everyone accepts but no one solves.
+                        </p>
+                        <div class="mt-8 pt-6 border-t border-white/5">
+                            <span class="text-[10px] tracking-[0.2em] uppercase text-gray-600">Question everything</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Card 3 -->
+                    <div class="glass-card rounded-2xl p-10 reveal">
+                        <div class="text-[80px] font-black text-white/5 leading-none mb-6">03</div>
+                        <h3 class="text-2xl font-bold mb-4 -mt-12">Write It Down</h3>
+                        <p class="text-gray-500 leading-relaxed text-sm">
+                            Crystallize your vision through documentation. Writing forces clarity, reveals assumptions, and transforms abstract ideas into actionable plans.
+                        </p>
+                        <div class="mt-8 pt-6 border-t border-white/5">
+                            <span class="text-[10px] tracking-[0.2em] uppercase text-gray-600">Clarity through writing</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <div class="section-divider"></div>
+    
+    <!-- Phase 2: The Prototype -->
+    <section id="prototype" class="py-40 relative">
+        <div class="container mx-auto px-8">
+            <div class="phase-number text-right reveal">02</div>
+            
+            <div class="max-w-6xl mx-auto -mt-20 relative z-10">
+                <div class="text-right reveal">
+                    <span class="text-xs tracking-[0.3em] uppercase text-gray-600 mb-4 block">Phase Two</span>
+                    <h2 class="text-5xl md:text-7xl font-black tracking-[-0.03em] mb-8">THE PROTOTYPE</h2>
+                    <p class="text-xl text-gray-500 font-light leading-relaxed max-w-2xl ml-auto mb-20">
+                        Transform concepts into tangible reality. Speed beats perfection in the early stages of validation.
+                    </p>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Step Items -->
+                    <div class="glass-card rounded-2xl p-12 reveal">
+                        <div class="space-y-12">
+                            <div class="step-item">
+                                <h3 class="text-xl font-bold mb-3">Make a Prototype</h3>
+                                <p class="text-gray-500 leading-relaxed text-sm">
+                                    Build the simplest version that demonstrates your core value. It doesn't need to be perfect—it needs to be real enough to test.
+                                </p>
+                            </div>
+                            <div class="step-item">
+                                <h3 class="text-xl font-bold mb-3">Show 100 People</h3>
+                                <p class="text-gray-500 leading-relaxed text-sm">
+                                    Get your prototype in front of real users immediately. Their reactions—not your assumptions—will guide your next steps.
+                                </p>
+                            </div>
+                            <div class="step-item">
+                                <h3 class="text-xl font-bold mb-3">Iterate Relentlessly</h3>
+                                <p class="text-gray-500 leading-relaxed text-sm">
+                                    Each piece of feedback is data. Refine, rebuild, and reimagine until you've found the resonance between product and market.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Stats/Info -->
+                    <div class="flex flex-col gap-6">
+                        <div class="glass-card rounded-2xl p-10 flex-1 reveal">
+                            <div class="text-6xl font-black gradient-text mb-4">100</div>
+                            <p class="text-gray-500 text-sm">Minimum users to show your prototype before making major decisions</p>
+                        </div>
+                        <div class="glass-card rounded-2xl p-10 flex-1 reveal">
+                            <div class="text-6xl font-black gradient-text mb-4">48h</div>
+                            <p class="text-gray-500 text-sm">Target time to implement feedback and deploy new iterations</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <div class="section-divider"></div>
+    
+    <!-- Phase 3: The Foundation -->
+    <section id="foundation" class="py-40 relative">
+        <div class="container mx-auto px-8">
+            <div class="phase-number reveal">03</div>
+            
+            <div class="max-w-6xl mx-auto -mt-20 relative z-10">
+                <div class="reveal">
+                    <span class="text-xs tracking-[0.3em] uppercase text-gray-600 mb-4 block">Phase Three</span>
+                    <h2 class="text-5xl md:text-7xl font-black tracking-[-0.03em] mb-8">THE FOUNDATION</h2>
+                    <p class="text-xl text-gray-500 font-light leading-relaxed max-w-2xl mb-20">
+                        Build the structural integrity that allows your startup to scale without breaking.
+                    </p>
+                </div>
+                
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="glass-card rounded-2xl p-10 reveal">
+                        <div class="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center mb-8">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4">Find a Co-founder</h3>
+                        <p class="text-gray-500 leading-relaxed text-sm">
+                            Choose someone who complements your weaknesses and shares your vision. The right partner multiplies your capabilities exponentially.
+                        </p>
+                    </div>
+                    
+                    <div class="glass-card rounded-2xl p-10 reveal">
+                        <div class="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center mb-8">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4">Register Business</h3>
+                        <p class="text-gray-500 leading-relaxed text-sm">
+                            Establish your legal entity. Choose the right structure for liability protection and tax optimization. Delaware C-Corp is the standard for VC-backed startups.
+                        </p>
+                    </div>
+                    
+                    <div class="glass-card rounded-2xl p-10 reveal">
+                        <div class="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center mb-8">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4">Secure Funding</h3>
+                        <p class="text-gray-500 leading-relaxed text-sm">
+                            Bootstrap first if possible. When ready, approach investors with traction, not just ideas. Angels, then Seed, then Series A—in that order.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <div class="section-divider"></div>
+    
+    <!-- Phase 4: The Execution -->
+    <section id="execution" class="py-40 relative">
+        <div class="container mx-auto px-8">
+            <div class="phase-number text-right reveal">04</div>
+            
+            <div class="max-w-6xl mx-auto -mt-20 relative z-10">
+                <div class="text-right reveal">
+                    <span class="text-xs tracking-[0.3em] uppercase text-gray-600 mb-4 block">Phase Four</span>
+                    <h2 class="text-5xl md:text-7xl font-black tracking-[-0.03em] mb-8">THE EXECUTION</h2>
+                    <p class="text-xl text-gray-500 font-light leading-relaxed max-w-2xl ml-auto mb-20">
+                        Ideas are worthless without execution. This is where vision meets reality.
+                    </p>
+                </div>
+                
+                <div class="glass-card rounded-2xl p-12 reveal">
+                    <div class="grid md:grid-cols-3 gap-12">
+                        <div class="text-center">
+                            <div class="text-8xl font-black text-white/5 mb-4">L</div>
+                            <h3 class="text-xl font-bold mb-3 -mt-8">Launch</h3>
+                            <p class="text-gray-500 text-sm leading-relaxed">
+                                Ship it. The perfect time to launch was yesterday. The second best time is now. Every day of delay is a day of missed learning.
+                            </p>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-8xl font-black text-white/5 mb-4">F</div>
+                            <h3 class="text-xl font-bold mb-3 -mt-8">Follow Up</h3>
+                            <p class="text-gray-500 text-sm leading-relaxed">
+                                Talk to every user personally. Understand their experience. Their insights will be more valuable than any analytics dashboard.
+                            </p>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-8xl font-black text-white/5 mb-4">G</div>
+                            <h3 class="text-xl font-bold mb-3 -mt-8">Get to 1,000</h3>
+                            <p class="text-gray-500 text-sm leading-relaxed">
+                                Your first thousand users are your foundation. Acquire them manually, one at a time. Understand why each one stays or leaves.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <div class="section-divider"></div>
+    
+    <!-- Phase 5: The Success -->
+    <section id="success" class="py-40 relative">
+        <div class="container mx-auto px-8">
+            <div class="phase-number reveal">05</div>
+            
+            <div class="max-w-6xl mx-auto -mt-20 relative z-10">
+                <div class="reveal">
+                    <span class="text-xs tracking-[0.3em] uppercase text-gray-600 mb-4 block">Phase Five</span>
+                    <h2 class="text-5xl md:text-7xl font-black tracking-[-0.03em] mb-8">THE SUCCESS</h2>
+                    <p class="text-xl text-gray-500 font-light leading-relaxed max-w-2xl mb-20">
+                        Success isn't a destination—it's compound growth over time.
+                    </p>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="glass-card rounded-2xl p-12 reveal">
+                        <div class="flex items-baseline gap-2 mb-6">
+                            <span class="text-7xl font-black gradient-text">5%</span>
+                            <span class="text-2xl text-gray-600 font-light">/week</span>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4">Weekly Growth Target</h3>
+                        <p class="text-gray-500 leading-relaxed">
+                            5% weekly growth compounds to 12.6x annual growth. Focus obsessively on this number. Measure it. Optimize for it. Let it guide every decision.
+                        </p>
+                        <div class="mt-8 p-6 bg-white/5 rounded-xl">
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="text-gray-600">Monthly</span>
+                                <span class="font-bold">~22%</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm mt-2">
+                                <span class="text-gray-600">Quarterly</span>
+                                <span class="font-bold">~85%</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm mt-2">
+                                <span class="text-gray-600">Annually</span>
+                                <span class="font-bold">~1,260%</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card rounded-2xl p-12 reveal">
+                        <div class="text-7xl mb-6">🌍</div>
+                        <h3 class="text-2xl font-bold mb-4">Leave a Dent in the Universe</h3>
+                        <p class="text-gray-500 leading-relaxed mb-6">
+                            Think bigger than profits. The startups that change the world are built by founders who measure success by impact, not just income.
+                        </p>
+                        <blockquote class="border-l-2 border-white/20 pl-6 text-gray-400 italic">
+                            "We're here to put a dent in the universe. Otherwise why else even be here?"
+                            <footer class="mt-2 text-xs text-gray-600 not-italic">— Steve Jobs</footer>
+                        </blockquote>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- CTA Section -->
+    <section class="py-40 relative">
+        <div class="container mx-auto px-8 text-center">
+            <div class="reveal">
+                <h2 class="text-4xl md:text-6xl font-black tracking-[-0.03em] mb-8">
+                    Ready to Begin?
+                </h2>
+                <p class="text-xl text-gray-500 font-light mb-16 max-w-xl mx-auto">
+                    The best time to start was yesterday.<br>The second best time is now.
+                </p>
+                <button class="magnetic-btn interactive" id="magneticBtn">
+                    <span>Start Your Journey</span>
+                </button>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="py-12 border-t border-white/5">
+        <div class="container mx-auto px-8">
+            <div class="flex justify-between items-center">
+                <span class="text-xs tracking-[0.3em] uppercase text-gray-600">© 2025 Startup Guide</span>
+                <span class="text-xs tracking-[0.3em] uppercase text-gray-600">Crafted with precision</span>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        // ============================================
+        // LENIS SMOOTH SCROLL INITIALIZATION
+        // ============================================
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            direction: 'vertical',
+            gestureDirection: 'vertical',
+            smooth: true,
+            smoothTouch: false,
+            touchMultiplier: 2,
+        });
+        
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+        
+        // Integrate Lenis with GSAP ScrollTrigger
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((time) => {
+            lenis.raf(time * 1000);
+        });
+        gsap.ticker.lagSmoothing(0);
+        
+
+        
+        // ============================================
+        // CURVED INTERACTIVE MARQUEE
+        // ============================================
+        const marqueeContainer = document.getElementById('marqueeContainer');
+        const marqueeText1 = document.getElementById('marqueeText1');
+        const marqueeText2 = document.getElementById('marqueeText2');
+        
+        let offset1 = 0;
+        let offset2 = 0;
+        let velocity = 0.5;
+        let targetVelocity = 0.5;
+        let isDragging = false;
+        let startX = 0;
+        let lastX = 0;
+        let dragVelocity = 0;
+        
+        // Get text length for seamless loop
+        const textLength1 = 2200;
+        const textLength2 = 2000;
+        
+        function animateMarquee() {
+            // Smooth velocity transition
+            velocity += (targetVelocity - velocity) * 0.05;
+            
+            // Apply drag velocity decay
+            if (!isDragging) {
+                dragVelocity *= 0.95;
+                offset1 -= velocity + dragVelocity;
+                offset2 += (velocity * 0.7) + (dragVelocity * 0.7);
+            }
+            
+            // Loop the text
+            if (offset1 < -textLength1 / 2) offset1 = 0;
+            if (offset1 > 0) offset1 = -textLength1 / 2;
+            if (offset2 > textLength2 / 2) offset2 = 0;
+            if (offset2 < 0) offset2 = textLength2 / 2;
+            
+            marqueeText1.setAttribute('startOffset', offset1);
+            marqueeText2.setAttribute('startOffset', offset2);
+            
+            requestAnimationFrame(animateMarquee);
+        }
+        animateMarquee();
+        
+        // Drag interactions
+        marqueeContainer.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            startX = e.clientX;
+            lastX = e.clientX;
+            marqueeContainer.style.cursor = 'grabbing';
+        });
+        
+        document.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            
+            const deltaX = e.clientX - lastX;
+            dragVelocity = deltaX * 0.3;
+            offset1 += deltaX * 0.5;
+            offset2 -= deltaX * 0.3;
+            lastX = e.clientX;
+        });
+        
+        document.addEventListener('mouseup', () => {
+            if (isDragging) {
+                isDragging = false;
+                marqueeContainer.style.cursor = 'grab';
+            }
+        });
+        
+        // Touch support
+        marqueeContainer.addEventListener('touchstart', (e) => {
+            isDragging = true;
+            startX = e.touches[0].clientX;
+            lastX = e.touches[0].clientX;
+        });
+        
+        document.addEventListener('touchmove', (e) => {
+            if (!isDragging) return;
+            
+            const deltaX = e.touches[0].clientX - lastX;
+            dragVelocity = deltaX * 0.3;
+            offset1 += deltaX * 0.5;
+            offset2 -= deltaX * 0.3;
+            lastX = e.touches[0].clientX;
+        });
+        
+        document.addEventListener('touchend', () => {
+            isDragging = false;
+        });
+        
+        // ============================================
+        // GSAP SCROLL ANIMATIONS
+        // ============================================
+        gsap.registerPlugin(ScrollTrigger);
+        
+        // Animate all reveal elements
+        gsap.utils.toArray('.reveal').forEach((el, i) => {
+            gsap.fromTo(el, 
+                {
+                    opacity: 0,
+                    y: 60
+                },
+                {
+                    opacity: 1,
+                    y: 0,
+                    duration: 1,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: el,
+                        start: 'top 85%',
+                        end: 'top 50%',
+                        toggleActions: 'play none none reverse'
+                    },
+                    delay: i * 0.05
+                }
+            );
+        });
+        
+        // Parallax effect on phase numbers
+        gsap.utils.toArray('.phase-number').forEach(num => {
+            gsap.to(num, {
+                y: -100,
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: num,
+                    start: 'top bottom',
+                    end: 'bottom top',
+                    scrub: 1
+                }
+            });
+        });
+        
+        // ============================================
+        // MAGNETIC BUTTON
+        // ============================================
+        const magneticBtn = document.getElementById('magneticBtn');
+        
+        magneticBtn.addEventListener('mousemove', (e) => {
+            const rect = magneticBtn.getBoundingClientRect();
+            const x = e.clientX - rect.left - rect.width / 2;
+            const y = e.clientY - rect.top - rect.height / 2;
+            
+            gsap.to(magneticBtn, {
+                x: x * 0.3,
+                y: y * 0.3,
+                duration: 0.3,
+                ease: 'power2.out'
+            });
+        });
+        
+        magneticBtn.addEventListener('mouseleave', () => {
+            gsap.to(magneticBtn, {
+                x: 0,
+                y: 0,
+                duration: 0.5,
+                ease: 'elastic.out(1, 0.5)'
+            });
+        });
+        
+        // ============================================
+        // HERO TEXT ANIMATION
+        // ============================================
+        gsap.from('h1', {
+            opacity: 0,
+            y: 100,
+            duration: 1.5,
+            ease: 'power4.out',
+            delay: 0.3
+        });
+        
+        gsap.from('nav', {
+            opacity: 0,
+            y: -50,
+            duration: 1,
+            ease: 'power3.out',
+            delay: 0.5
+        });
+        
+        // ============================================
+        // PROFILE CARD 3D TILT ANIMATION
+        // ============================================
+        const profileCard = document.getElementById('profileCard');
+        
+        if (profileCard) {
+            // Animate card entrance
+            gsap.from(profileCard, {
+                opacity: 0,
+                x: 100,
+                rotateY: -15,
+                duration: 1.2,
+                ease: 'power4.out',
+                delay: 0.8
+            });
+            
+            // 3D Tilt effect on mouse move
+            profileCard.addEventListener('mousemove', (e) => {
+                const rect = profileCard.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                const mouseX = e.clientX - centerX;
+                const mouseY = e.clientY - centerY;
+                
+                const rotateX = (mouseY / (rect.height / 2)) * -8;
+                const rotateY = (mouseX / (rect.width / 2)) * 8;
+                
+                gsap.to(profileCard, {
+                    rotateX: rotateX,
+                    rotateY: rotateY,
+                    transformPerspective: 1000,
+                    duration: 0.5,
+                    ease: 'power2.out'
+                });
+            });
+            
+            profileCard.addEventListener('mouseleave', () => {
+                gsap.to(profileCard, {
+                    rotateX: 0,
+                    rotateY: 0,
+                    duration: 0.7,
+                    ease: 'elastic.out(1, 0.5)'
+                });
+            });
+        }
+        
+        // ============================================
+        // SMOOTH SCROLL TO SECTIONS
+        // ============================================
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    lenis.scrollTo(target, {
+                        offset: -100,
+                        duration: 1.5
+                    });
+                }
+            });
+        });
+        
+        // ============================================
+        // GRAINIENT WEBGL EFFECT
+        // ============================================
+        (function initGrainient() {
+            const container = document.getElementById('grainientContainer');
+            if (!container || !window.ogl) return;
+            
+            const { Renderer, Program, Mesh, Triangle } = ogl;
+            
+            // Configuration - Dark luxury theme colors
+            const config = {
+                timeSpeed: 0.15,
+                colorBalance: 0.0,
+                warpStrength: 1.0,
+                warpFrequency: 4.0,
+                warpSpeed: 1.5,
+                warpAmplitude: 60.0,
+                blendAngle: 0.0,
+                blendSoftness: 0.08,
+                rotationAmount: 400.0,
+                noiseScale: 2.5,
+                grainAmount: 0.12,
+                grainScale: 2.0,
+                grainAnimated: true,
+                contrast: 1.6,
+                gamma: 1.0,
+                saturation: 0.9,
+                centerX: 0.0,
+                centerY: 0.0,
+                zoom: 0.85,
+                // Dark luxury colors - Deep purples and blacks
+                color1: '#1a0a2e',
+                color2: '#0d0d0d',
+                color3: '#16213e'
+            };
+            
+            // Convert hex to RGB
+            const hexToRgb = hex => {
+                const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+                if (!result) return [0, 0, 0];
+                return [
+                    parseInt(result[1], 16) / 255,
+                    parseInt(result[2], 16) / 255,
+                    parseInt(result[3], 16) / 255
+                ];
+            };
+            
+            // Vertex Shader
+            const vertex = `#version 300 es
+                in vec2 position;
+                void main() {
+                    gl_Position = vec4(position, 0.0, 1.0);
+                }
+            `;
+            
+            // Fragment Shader
+            const fragment = `#version 300 es
+                precision highp float;
+                uniform vec2 iResolution;
+                uniform float iTime;
+                uniform float uTimeSpeed;
+                uniform float uColorBalance;
+                uniform float uWarpStrength;
+                uniform float uWarpFrequency;
+                uniform float uWarpSpeed;
+                uniform float uWarpAmplitude;
+                uniform float uBlendAngle;
+                uniform float uBlendSoftness;
+                uniform float uRotationAmount;
+                uniform float uNoiseScale;
+                uniform float uGrainAmount;
+                uniform float uGrainScale;
+                uniform float uGrainAnimated;
+                uniform float uContrast;
+                uniform float uGamma;
+                uniform float uSaturation;
+                uniform vec2 uCenterOffset;
+                uniform float uZoom;
+                uniform vec3 uColor1;
+                uniform vec3 uColor2;
+                uniform vec3 uColor3;
+                out vec4 fragColor;
+                
+                #define S(a,b,t) smoothstep(a,b,t)
+                
+                mat2 Rot(float a) {
+                    float s = sin(a), c = cos(a);
+                    return mat2(c, -s, s, c);
+                }
+                
+                vec2 hash(vec2 p) {
+                    p = vec2(dot(p, vec2(2127.1, 81.17)), dot(p, vec2(1269.5, 283.37)));
+                    return fract(sin(p) * 43758.5453);
+                }
+                
+                float noise(vec2 p) {
+                    vec2 i = floor(p);
+                    vec2 f = fract(p);
+                    vec2 u = f * f * (3.0 - 2.0 * f);
+                    float n = mix(
+                        mix(dot(-1.0 + 2.0 * hash(i + vec2(0.0, 0.0)), f - vec2(0.0, 0.0)),
+                            dot(-1.0 + 2.0 * hash(i + vec2(1.0, 0.0)), f - vec2(1.0, 0.0)), u.x),
+                        mix(dot(-1.0 + 2.0 * hash(i + vec2(0.0, 1.0)), f - vec2(0.0, 1.0)),
+                            dot(-1.0 + 2.0 * hash(i + vec2(1.0, 1.0)), f - vec2(1.0, 1.0)), u.x),
+                        u.y
+                    );
+                    return 0.5 + 0.5 * n;
+                }
+                
+                void mainImage(out vec4 o, vec2 C) {
+                    float t = iTime * uTimeSpeed;
+                    vec2 uv = C / iResolution.xy;
+                    float ratio = iResolution.x / iResolution.y;
+                    vec2 tuv = uv - 0.5 + uCenterOffset;
+                    tuv /= max(uZoom, 0.001);
+                    
+                    float degree = noise(vec2(t * 0.1, tuv.x * tuv.y) * uNoiseScale);
+                    tuv.y *= 1.0 / ratio;
+                    tuv *= Rot(radians((degree - 0.5) * uRotationAmount + 180.0));
+                    tuv.y *= ratio;
+                    
+                    float frequency = uWarpFrequency;
+                    float ws = max(uWarpStrength, 0.001);
+                    float amplitude = uWarpAmplitude / ws;
+                    float warpTime = t * uWarpSpeed;
+                    tuv.x += sin(tuv.y * frequency + warpTime) / amplitude;
+                    tuv.y += sin(tuv.x * (frequency * 1.5) + warpTime) / (amplitude * 0.5);
+                    
+                    vec3 colLav = uColor1;
+                    vec3 colOrg = uColor2;
+                    vec3 colDark = uColor3;
+                    float b = uColorBalance;
+                    float s = max(uBlendSoftness, 0.0);
+                    mat2 blendRot = Rot(radians(uBlendAngle));
+                    float blendX = (tuv * blendRot).x;
+                    float edge0 = -0.3 - b - s;
+                    float edge1 = 0.2 - b + s;
+                    float v0 = 0.5 - b + s;
+                    float v1 = -0.3 - b - s;
+                    vec3 layer1 = mix(colDark, colOrg, S(edge0, edge1, blendX));
+                    vec3 layer2 = mix(colOrg, colLav, S(edge0, edge1, blendX));
+                    vec3 col = mix(layer1, layer2, S(v0, v1, tuv.y));
+                    
+                    vec2 grainUv = uv * max(uGrainScale, 0.001);
+                    if (uGrainAnimated > 0.5) {
+                        grainUv += vec2(iTime * 0.05);
+                    }
+                    float grain = fract(sin(dot(grainUv, vec2(12.9898, 78.233))) * 43758.5453);
+                    col += (grain - 0.5) * uGrainAmount;
+                    
+                    col = (col - 0.5) * uContrast + 0.5;
+                    float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+                    col = mix(vec3(luma), col, uSaturation);
+                    col = pow(max(col, 0.0), vec3(1.0 / max(uGamma, 0.001)));
+                    col = clamp(col, 0.0, 1.0);
+                    
+                    o = vec4(col, 1.0);
+                }
+                
+                void main() {
+                    vec4 o = vec4(0.0);
+                    mainImage(o, gl_FragCoord.xy);
+                    fragColor = o;
+                }
+            `;
+            
+            // Initialize WebGL
+            const renderer = new Renderer({
+                webgl: 2,
+                alpha: true,
+                antialias: false,
+                dpr: Math.min(window.devicePixelRatio || 1, 2)
+            });
+            
+            const gl = renderer.gl;
+            const canvas = gl.canvas;
+            canvas.style.width = '100%';
+            canvas.style.height = '100%';
+            canvas.style.display = 'block';
+            
+            container.appendChild(canvas);
+            
+            const geometry = new Triangle(gl);
+            const program = new Program(gl, {
+                vertex,
+                fragment,
+                uniforms: {
+                    iTime: { value: 0 },
+                    iResolution: { value: new Float32Array([1, 1]) },
+                    uTimeSpeed: { value: config.timeSpeed },
+                    uColorBalance: { value: config.colorBalance },
+                    uWarpStrength: { value: config.warpStrength },
+                    uWarpFrequency: { value: config.warpFrequency },
+                    uWarpSpeed: { value: config.warpSpeed },
+                    uWarpAmplitude: { value: config.warpAmplitude },
+                    uBlendAngle: { value: config.blendAngle },
+                    uBlendSoftness: { value: config.blendSoftness },
+                    uRotationAmount: { value: config.rotationAmount },
+                    uNoiseScale: { value: config.noiseScale },
+                    uGrainAmount: { value: config.grainAmount },
+                    uGrainScale: { value: config.grainScale },
+                    uGrainAnimated: { value: config.grainAnimated ? 1.0 : 0.0 },
+                    uContrast: { value: config.contrast },
+                    uGamma: { value: config.gamma },
+                    uSaturation: { value: config.saturation },
+                    uCenterOffset: { value: new Float32Array([config.centerX, config.centerY]) },
+                    uZoom: { value: config.zoom },
+                    uColor1: { value: new Float32Array(hexToRgb(config.color1)) },
+                    uColor2: { value: new Float32Array(hexToRgb(config.color2)) },
+                    uColor3: { value: new Float32Array(hexToRgb(config.color3)) }
+                }
+            });
+            
+            const mesh = new Mesh(gl, { geometry, program });
+            
+            // Resize handler
+            const setSize = () => {
+                const rect = container.getBoundingClientRect();
+                const width = Math.max(1, Math.floor(rect.width));
+                const height = Math.max(1, Math.floor(rect.height));
+                renderer.setSize(width, height);
+                const res = program.uniforms.iResolution.value;
+                res[0] = gl.drawingBufferWidth;
+                res[1] = gl.drawingBufferHeight;
+            };
+            
+            const resizeObserver = new ResizeObserver(setSize);
+            resizeObserver.observe(container);
+            setSize();
+            
+            // Animation loop
+            const startTime = performance.now();
+            function animate(time) {
+                program.uniforms.iTime.value = (time - startTime) * 0.001;
+                renderer.render({ scene: mesh });
+                requestAnimationFrame(animate);
+            }
+            requestAnimationFrame(animate);
+            
+            // Mouse interaction - subtle color shift based on cursor position
+            let mouseX = 0.5, mouseY = 0.5;
+            document.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX / window.innerWidth;
+                mouseY = e.clientY / window.innerHeight;
+                
+                // Subtle center offset based on mouse
+                program.uniforms.uCenterOffset.value[0] = (mouseX - 0.5) * 0.1;
+                program.uniforms.uCenterOffset.value[1] = (mouseY - 0.5) * 0.1;
+            });
+        })();
+        
+        // ============================================
+        // LIVE BACKGROUND - PARTICLE SYSTEM
+        // ============================================
+        (function initParticles() {
+            const canvas = document.getElementById('particleCanvas');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            let mouse = { x: null, y: null, radius: 150 };
+            
+            // Resize canvas
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                initParticleArray();
+            }
+            
+            // Particle class
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.size = Math.random() * 2 + 0.5;
+                    this.baseSize = this.size;
+                    this.speedX = (Math.random() - 0.5) * 0.3;
+                    this.speedY = (Math.random() - 0.5) * 0.3;
+                    this.opacity = Math.random() * 0.5 + 0.1;
+                    this.baseOpacity = this.opacity;
+                    // Color variation
+                    const colorChoice = Math.random();
+                    if (colorChoice < 0.33) {
+                        this.color = `rgba(100, 100, 255, ${this.opacity})`; // Blue
+                    } else if (colorChoice < 0.66) {
+                        this.color = `rgba(150, 100, 255, ${this.opacity})`; // Purple
+                    } else {
+                        this.color = `rgba(255, 255, 255, ${this.opacity})`; // White
+                    }
+                }
+                
+                update() {
+                    // Move particles
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+                    
+                    // Wrap around edges
+                    if (this.x > canvas.width + 10) this.x = -10;
+                    if (this.x < -10) this.x = canvas.width + 10;
+                    if (this.y > canvas.height + 10) this.y = -10;
+                    if (this.y < -10) this.y = canvas.height + 10;
+                    
+                    // Mouse interaction
+                    if (mouse.x !== null) {
+                        const dx = this.x - mouse.x;
+                        const dy = this.y - mouse.y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        
+                        if (distance < mouse.radius) {
+                            const force = (mouse.radius - distance) / mouse.radius;
+                            const angle = Math.atan2(dy, dx);
+                            this.x += Math.cos(angle) * force * 2;
+                            this.y += Math.sin(angle) * force * 2;
+                            this.size = this.baseSize + force * 2;
+                            this.opacity = Math.min(1, this.baseOpacity + force * 0.5);
+                        } else {
+                            this.size += (this.baseSize - this.size) * 0.05;
+                            this.opacity += (this.baseOpacity - this.opacity) * 0.05;
+                        }
+                    }
+                }
+                
+                draw() {
+                    const colorChoice = Math.random();
+                    let r, g, b;
+                    if (colorChoice < 0.33) {
+                        r = 100; g = 100; b = 255;
+                    } else if (colorChoice < 0.66) {
+                        r = 150; g = 100; b = 255;
+                    } else {
+                        r = 255; g = 255; b = 255;
+                    }
+                    
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${this.opacity})`;
+                    ctx.fill();
+                    
+                    // Glow effect for larger particles
+                    if (this.size > 1.5) {
+                        ctx.beginPath();
+                        ctx.arc(this.x, this.y, this.size * 2, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${this.opacity * 0.2})`;
+                        ctx.fill();
+                    }
+                }
+            }
+            
+            // Initialize particle array
+            function initParticleArray() {
+                particles = [];
+                const particleCount = Math.min(150, Math.floor((canvas.width * canvas.height) / 10000));
+                for (let i = 0; i < particleCount; i++) {
+                    particles.push(new Particle());
+                }
+            }
+            
+            // Draw connection lines between close particles
+            function connectParticles() {
+                for (let i = 0; i < particles.length; i++) {
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const dx = particles[i].x - particles[j].x;
+                        const dy = particles[i].y - particles[j].y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        
+                        if (distance < 120) {
+                            const opacity = (120 - distance) / 120 * 0.15;
+                            ctx.beginPath();
+                            ctx.strokeStyle = `rgba(100, 100, 255, ${opacity})`;
+                            ctx.lineWidth = 0.5;
+                            ctx.moveTo(particles[i].x, particles[i].y);
+                            ctx.lineTo(particles[j].x, particles[j].y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+            }
+            
+            // Animation loop
+            function animateParticles() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Update and draw particles
+                particles.forEach(particle => {
+                    particle.update();
+                    particle.draw();
+                });
+                
+                // Connect particles
+                connectParticles();
+                
+                requestAnimationFrame(animateParticles);
+            }
+            
+            // Mouse tracking
+            window.addEventListener('mousemove', (e) => {
+                mouse.x = e.x;
+                mouse.y = e.y;
+            });
+            
+            window.addEventListener('mouseout', () => {
+                mouse.x = null;
+                mouse.y = null;
+            });
+            
+            window.addEventListener('resize', resizeCanvas);
+            
+            // Initialize
+            resizeCanvas();
+            animateParticles();
+        })();
+        
+        // ============================================
+        // MOUSE GLOW EFFECT
+        // ============================================
+        (function initMouseGlow() {
+            const mouseGlow = document.getElementById('mouseGlow');
+            if (!mouseGlow) return;
+            
+            let glowX = 0, glowY = 0;
+            let targetX = 0, targetY = 0;
+            let isActive = false;
+            
+            document.addEventListener('mousemove', (e) => {
+                targetX = e.clientX;
+                targetY = e.clientY;
+                
+                if (!isActive) {
+                    isActive = true;
+                    mouseGlow.classList.add('active');
+                }
+            });
+            
+            document.addEventListener('mouseout', () => {
+                isActive = false;
+                mouseGlow.classList.remove('active');
+            });
+            
+            function animateGlow() {
+                const ease = 0.08;
+                glowX += (targetX - glowX) * ease;
+                glowY += (targetY - glowY) * ease;
+                
+                mouseGlow.style.left = glowX + 'px';
+                mouseGlow.style.top = glowY + 'px';
+                
+                requestAnimationFrame(animateGlow);
+            }
+            
+            animateGlow();
+        })();
+        
+        // ============================================
+        // FLOATING ORB PARALLAX EFFECT
+        // ============================================
+        (function initOrbParallax() {
+            const orbs = document.querySelectorAll('.orb');
+            if (orbs.length === 0) return;
+            
+            let mouseX = 0, mouseY = 0;
+            
+            document.addEventListener('mousemove', (e) => {
+                mouseX = (e.clientX - window.innerWidth / 2) / window.innerWidth;
+                mouseY = (e.clientY - window.innerHeight / 2) / window.innerHeight;
+            });
+            
+            function animateOrbs() {
+                orbs.forEach((orb, index) => {
+                    const speed = 0.02 + (index * 0.01);
+                    const offsetX = mouseX * 50 * (index + 1) * speed;
+                    const offsetY = mouseY * 50 * (index + 1) * speed;
+                    
+                    orb.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+                });
+                
+                requestAnimationFrame(animateOrbs);
+            }
+            
+            animateOrbs();
+        })();
+    </script>
+</body>
+</html>
